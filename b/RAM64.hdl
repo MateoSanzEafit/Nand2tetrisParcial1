@@ -1,0 +1,41 @@
+// RAM64.hdl
+// Implementación de RAM64 usando 8 RAM8 y lógica de selección manual
+
+CHIP RAM64 {
+    IN in[16], load, address[6];
+    OUT out[16];
+
+    PARTS:
+    // address[3..5]: selector de RAM8 (8 bloques)
+    // address[0..2]: direccion dentro del RAM8
+
+    // DMux de 1 a 8 usando 3 DMux
+    DMux(in=load, sel=address[5], a=loadL, b=loadR);
+    DMux(in=loadL, sel=address[4], a=load0, b=load1);
+    DMux(in=loadR, sel=address[4], a=load2, b=load3);
+
+    DMux(in=load0, sel=address[3], a=load00, b=load01);
+    DMux(in=load1, sel=address[3], a=load02, b=load03);
+    DMux(in=load2, sel=address[3], a=load04, b=load05);
+    DMux(in=load3, sel=address[3], a=load06, b=load07);
+
+    RAM8(in=in, load=load00, address=address[0..2], out=out0);
+    RAM8(in=in, load=load01, address=address[0..2], out=out1);
+    RAM8(in=in, load=load02, address=address[0..2], out=out2);
+    RAM8(in=in, load=load03, address=address[0..2], out=out3);
+    RAM8(in=in, load=load04, address=address[0..2], out=out4);
+    RAM8(in=in, load=load05, address=address[0..2], out=out5);
+    RAM8(in=in, load=load06, address=address[0..2], out=out6);
+    RAM8(in=in, load=load07, address=address[0..2], out=out7);
+
+    // Mux 8-Way de 16 bits usando jerarquía de Mux16
+    Mux16(a=out0, b=out1, sel=address[3], out=out01);
+    Mux16(a=out2, b=out3, sel=address[3], out=out23);
+    Mux16(a=out4, b=out5, sel=address[3], out=out45);
+    Mux16(a=out6, b=out7, sel=address[3], out=out67);
+
+    Mux16(a=out01, b=out23, sel=address[4], out=out0123);
+    Mux16(a=out45, b=out67, sel=address[4], out=out4567);
+
+    Mux16(a=out0123, b=out4567, sel=address[5], out=out);
+}

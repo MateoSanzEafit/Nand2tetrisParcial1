@@ -1,0 +1,30 @@
+// RAM32.hdl
+// Implementación de RAM32 usando cuatro RAM8 y selección manual con Mux/Dmux
+
+CHIP RAM32 {
+    IN in[16], load, address[5];
+    OUT out[16];
+
+    PARTS:
+    // address[3..4] selecciona uno de los 4 RAM8s
+    // address[0..2] va dentro del RAM8 seleccionado
+
+    // Partición de la dirección
+    // Sel externo: addr4, addr3
+    // Sel interno: addr2, addr1, addr0
+
+    // DMux de 1 a 4: construimos con DMux y compuertas
+    DMux(in=load, sel=address[4], a=loadL, b=loadR);
+    DMux(in=loadL, sel=address[3], a=load0, b=load1);
+    DMux(in=loadR, sel=address[3], a=load2, b=load3);
+
+    RAM8(in=in, load=load0, address=address[0..2], out=out0);
+    RAM8(in=in, load=load1, address=address[0..2], out=out1);
+    RAM8(in=in, load=load2, address=address[0..2], out=out2);
+    RAM8(in=in, load=load3, address=address[0..2], out=out3);
+
+    // Mux de 4 a 1 usando 3 Mux16
+    Mux16(a=out0, b=out1, sel=address[3], out=outL);
+    Mux16(a=out2, b=out3, sel=address[3], out=outR);
+    Mux16(a=outL, b=outR, sel=address[4], out=out);
+}
